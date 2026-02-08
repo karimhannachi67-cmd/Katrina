@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Mother Katrina</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f8a6da;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* زر الدخول */
+        #start-btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            cursor: pointer;
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* حاوية المفاجأة */
+        #surprise-container {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #1a1a2e, #16213e);
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .content {
+            position: relative;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+
+        h1 { font-size: 3rem; margin-bottom: 10px; color: #ff9f43; }
+        p { font-size: 1.5rem; color: #ffffff; padding: 0 20px; }
+
+        .cake { font-size: 80px; margin-top: 20px; animation: bounce 2s infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* النجوم المتساقطة */
+        .star {
+            position: absolute;
+            top: -10%;
+            color: gold;
+            font-size: 1.2rem;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+        /* الألعاب النارية */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn"> To katrina 🎂</button>
+
+    <div id="surprise-container">
+        <canvas id="fireworks"></canvas>
+        <div class="content">
+            <h1>Happy Birthday, Mother Katrina</h1>
+            <p>Every year you make our hearts full of joy and love.</p>
+            <div class="cake">🎂</div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('start-btn');
+        const container = document.getElementById('surprise-container');
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+
+        btn.addEventListener('click', () => {
+            btn.style.display = 'none';
+            container.style.display = 'block';
+            resizeCanvas();
+            createStars();
+            setInterval(createFirework, 500); // إطلاق ألعاب نارية كل نصف ثانية
+            animate();
+        });
+
+        // 1. تساقط النجوم كالثلج
+        function createStars() {
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.innerHTML = '★';
+                    star.style.left = Math.random() * 100 + 'vw';
+                    star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    star.style.opacity = Math.random();
+                    container.appendChild(star);
+                    
+                    // إزالة النجمة بعد الانتهاء لإبقاء المتصفح سريعاً
+                    setTimeout(() => star.remove(), 5000);
+                }, i * 100);
+            }
+            setTimeout(createStars, 5000); // تكرار العملية
+        }
+
+        // 2. نظام الألعاب النارية البسيط
+        let particles = [];
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height / 2);
+            const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            for (let i = 0; i < 30; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>
